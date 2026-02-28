@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>N2 - Học tiếng Nhật</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<style>
+  .study-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  .study-buttons button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .study-buttons button::after {
+    content: '✨';
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .study-buttons button:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+  }
+  .study-buttons button:hover::after {
+    opacity: 1;
+    animation: sparkle 1s infinite;
+  }
+  @keyframes sparkle {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(10deg) scale(1.2); }
+    100% { transform: rotate(0deg); }
+  }
+  .btn-vocab    { background-color: #1d4ed8; }
+.btn-kanji    { background-color: #c2410c; }
+.btn-grammar  { background-color: #047857; }
+.btn-exercise { background-color: #7e22ce; }
+.btn-flashcard {
+  background-color: #0ea5e9;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-flashcard:hover {
+  background-color: #0369a1;
+}
+.btn-next {
+  background-color: #38bdf8; 
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  margin-top: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.btn-next:hover {
+  background-color: #0284c7;
+}
+
+.btn-prev, .btn-toggle, .btn-remember {
+  background-color: #38bdf8;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  margin: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.btn-prev:hover, .btn-toggle:hover, .btn-remember:hover {
+  background-color: #0284c7;
+}
+.flashcard-wrapper {
+  perspective: 1000px;
+  width: 300px;
+  height: 180px;
+  margin: auto;
+}
+
+.flashcard-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.flashcard-wrapper.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-front,
+.flashcard-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  background-color: #fcd34d;
+  border: 2px solid #333;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+
+</style>
+
+  <div class="card" style="max-width: 700px; margin: auto;">
+    <h2 style="text-align: center; cursor: pointer;" onclick="location.reload()" >📘 Cấp độ N2</h2>
+   <div class="study-buttons">
+  <button class="btn-vocab" onclick="showSection('vocab')">📝 Từ vựng</button>
+  <button class="btn-kanji" onclick="showSection('kanji')">🔤 Kanji</button>
+  <button class="btn-grammar" onclick="showSection('grammar')">📘 Ngữ pháp</button>
+  <button class="btn-exercise" onclick="showSection('exercise')">📝 Bài tập</button>
+  <button class="btn-flashcard" onclick="showFlashcardSection()">🃏 Flashcard</button>
+
+</div>
+<div id="flashcard-container" style="display: none; text-align: center; margin-top: 40px;">
+  <div class="flashcard-wrapper">
+    <div class="flashcard-inner" id="flashcard-inner">
+      <div class="flashcard-front" id="flashcard-front">がくせい</div>
+      <div class="flashcard-back" id="flashcard-back">Sinh viên</div>
+    </div>
+  </div>
+  <div style="margin-top: 20px;">
+    <button class="btn-prev" onclick="prevFlashcard()">⬅ Quay lại</button>
+    <button class="btn-next" onclick="nextFlashcard()">▶ Tiếp theo</button>
+    <button class="btn-toggle" onclick="toggleFlashcard()">👁️ Lật thẻ</button>
+    <button class="btn-remember" onclick="markRemembered()">✅ Đã nhớ</button>
+  </div>
+</div>
+
+
+<div id="flashcard-container" style="display: none; text-align: center; margin-top: 40px;">
+  <div id="flashcard" style="
+    width: 300px;
+    height: 180px;
+    margin: auto;
+    padding: 30px;
+    font-size: 2rem;
+    font-weight: bold;
+    border: 2px solid #333;
+    border-radius: 12px;
+    background-color: #fcd34d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  ">
+  
+  </div>
+  <div style="margin-top: 20px;">
+    <button class="btn-next" onclick="nextFlashcard()">Tiếp theo ▶</button>
+
+  </div>
+</div>
+
+    <div id="study-display" style="margin-top: 20px;"></div>
+  </div>
+  <script>
+    const content = {
+      vocab: [{word: 'かのう', meaning: 'Khả năng'},
+              {word: 'かいけつ', meaning: 'Giải quyết'},
+              {word: 'じょうきょう', meaning: 'Tình trạng, tình huống'},
+              {word: 'かんけい', meaning: 'Quan hệ'},
+              {word: 'けいざい', meaning: 'Kinh tế'},
+              {word: 'りゆう', meaning: 'Lý do'},
+              {word: 'かくにん', meaning: 'Xác nhận'},
+              {word: 'せつめい', meaning: 'Giải thích'},
+              {word: 'はんたい', meaning: 'Phản đối'},
+              {word: 'ひつよう', meaning: 'Cần thiết'},
+              {word: 'えいきょう', meaning: 'Ảnh hưởng'},
+              {word: 'けっか', meaning: 'Kết quả'},
+              {word: 'げんいん', meaning: 'Nguyên nhân'},
+              {word: 'さいきん', meaning: 'Gần đây'},
+              {word: 'ひょうげん', meaning: 'Biểu hiện'},
+              {word: 'ちゅうい', meaning: 'Chú ý'},
+              {word: 'ひかく', meaning: 'So sánh'},
+              {word: 'どりょく', meaning: 'Nỗ lực'},
+              {word: 'せんたく', meaning: 'Lựa chọn'},
+              {word: 'ばあい', meaning: 'Trường hợp'},
+              {word: 'もくてき', meaning: 'Mục đích'},
+              {word: 'そんざい', meaning: 'Tồn tại'},
+              {word: 'かんきょう', meaning: 'Môi trường'},
+              {word: 'ぎじゅつ', meaning: 'Kỹ thuật'},
+              {word: 'はってん', meaning: 'Phát triển'},
+              {word: 'ちいき', meaning: 'Khu vực'},
+              {word: 'じょうほう', meaning: 'Thông tin'},
+              {word: 'かち', meaning: 'Giá trị'},
+              {word: 'しよう', meaning: 'Sử dụng'},
+              {word: 'けんきゅう', meaning: 'Nghiên cứu'},
+              {word: 'いけん', meaning: 'Ý kiến'},
+              {word: 'はんだん', meaning: 'Phán đoán'},
+              {word: 'じょうけん', meaning: 'Điều kiện'},
+              {word: 'かいぜん', meaning: 'Cải thiện'},
+              {word: 'へいきん', meaning: 'Trung bình'},
+              {word: 'けいかく', meaning: 'Kế hoạch'},
+{word: 'きょうそう', meaning: 'Cạnh tranh'},
+              {word: 'せきにん', meaning: 'Trách nhiệm'},
+              {word: 'ちしき', meaning: 'Kiến thức'},
+              {word: 'いんしょう', meaning: 'Ấn tượng'},
+              {word: 'ていきょう', meaning: 'Cung cấp'},
+              {word: 'へんか', meaning: 'Biến đổi'},
+              {word: 'ほうこく', meaning: 'Báo cáo'},
+              {word: 'きょうりょく', meaning: 'Hợp tác'},
+              {word: 'きそく', meaning: 'Quy tắc'},
+              {word: 'はっぴょう', meaning: 'Phát biểu, công bố'},
+              {word: 'けいけん', meaning: 'Kinh nghiệm'},
+              {word: 'かんしゃ', meaning: 'Biết ơn'},
+              {word: 'しょうかい', meaning: 'Giới thiệu'},
+              {word: 'こうどう', meaning: 'Hành động'},
+              {word: 'しんらい', meaning: 'Tin tưởng'},
+              {word: 'たいど', meaning: 'Thái độ'},
+              {word: 'うたがい', meaning: 'Nghi ngờ'},
+              {word: 'しゅうかん', meaning: 'Tập quán'},
+              {word: 'ようきゅう', meaning: 'Yêu cầu'},
+              {word: 'きぼう', meaning: 'Hy vọng'},
+              {word: 'きたい', meaning: 'Kỳ vọng'},
+              {word: 'ゆうき', meaning: 'Dũng khí'},
+              {word: 'しょうにん', meaning: 'Chấp nhận'},
+              {word: 'きょか', meaning: 'Cho phép'},
+              {word: 'はんのう', meaning: 'Phản ứng'},
+              {word: 'そんけい', meaning: 'Tôn trọng'},
+              {word: 'ちょくせつ', meaning: 'Trực tiếp'},
+              {word: 'かんせい', meaning: 'Hoàn thành'},
+              {word: 'しんぽ', meaning: 'Tiến bộ'},
+              {word: 'じっこう', meaning: 'Thực hiện'},
+              {word: 'しっぱい', meaning: 'Thất bại'},
+              {word: 'せいこう', meaning: 'Thành công'},
+              {word: 'つうやく', meaning: 'Thông dịch'},
+              {word: 'ひはん', meaning: 'Phê phán'},
+              {word: 'けってい', meaning: 'Quyết định'},
+              {word: 'こうりつ', meaning: 'Hiệu suất, hiệu quả'},
+              {word: 'けんかい', meaning: 'Quan điểm'},
+              {word: 'かいごう', meaning: 'Cuộc họp'},
+              {word: 'てきとう', meaning: 'Thích hợp'},
+              {word: 'ふまん', meaning: 'Bất mãn'},
+              {word: 'まんぞく', meaning: 'Hài lòng'},
+              {word: 'へんじ', meaning: 'Hồi đáp'},
+              {word: 'れんらく', meaning: 'Liên lạc'},
+              {word: 'そうぞう', meaning: 'Tưởng tượng'},
+              {word: 'りかい', meaning: 'Hiểu, lý giải'},
+              {word: 'いはん', meaning: 'Vi phạm'},
+{word: 'しゅだん', meaning: 'Cách thức, phương pháp'},
+              {word: 'けんとう', meaning: 'Xem xét, cân nhắc'},
+              {word: 'ちょぞう', meaning: 'Lưu trữ'},
+              {word: 'せいせき', meaning: 'Thành tích, kết quả'},
+              {word: 'しんけん', meaning: 'Nghiêm túc'},
+              {word: 'じゅうよう', meaning: 'Quan trọng'},
+              {word: 'ふかのう', meaning: 'Không thể'},
+              {word: 'げんじつ', meaning: 'Thực tế'},
+              {word: 'かのうせい', meaning: 'Tính khả thi'},
+              {word: 'しょり', meaning: 'Xử lý'},
+              {word: 'かいはつ', meaning: 'Phát triển'},
+              {word: 'にんしき', meaning: 'Nhận thức'},
+              {word: 'きんちょう', meaning: 'Căng thẳng'},
+              {word: 'こうか', meaning: 'Hiệu quả'},
+              {word: 'たいさく', meaning: 'Biện pháp'},
+              {word: 'きかい', meaning: 'Cơ hội'},
+              {word: 'じつりょく', meaning: 'Thực lực, năng lực thực tế'},
+              {word: 'しつもん', meaning: 'Câu hỏi'}],  
+      kanji: [ { char: '感', kun: 'かんじる', on: 'カン', meaning: 'Cảm giác, cảm nhận', vocab: '感じる: cảm thấy, 感動: cảm động' },
+               { char: '情', kun: 'なさけ', on: 'ジョウ', meaning: 'Tình cảm, cảm xúc', vocab: '情報: thông tin, 感情: cảm xúc' },
+               { char: '決', kun: 'きーめる・きーまる', on: 'ケツ', meaning: 'Quyết định', vocab: '決定: quyết định, 解決: giải quyết' },
+               { char: '議', kun: '', on: 'ギ', meaning: 'Bàn luận, hội nghị', vocab: '会議: cuộc họp, 議論: tranh luận' },
+               { char: '果', kun: 'はーたす・はーてる', on: 'カ', meaning: 'Kết quả', vocab: '結果: kết quả, 成果: thành quả' },
+               { char: '変', kun: 'かーわる・かーえる', on: 'ヘン', meaning: 'Thay đổi', vocab: '変化: biến đổi, 大変: vất vả' },
+               { char: '性', kun: '', on: 'セイ・ショウ', meaning: 'Tính chất, giới tính', vocab: '性格: tính cách, 性別: giới tính' },
+               { char: '情', kun: 'なさけ', on: 'ジョウ', meaning: 'Tình cảm', vocab: '感情: cảm xúc, 情報: thông tin' },
+               { char: '的', kun: '', on: 'テキ', meaning: 'Mang tính ~', vocab: '目的: mục đích, 一般的: thông thường' },
+               { char: '実', kun: 'み・みのーる', on: 'ジツ', meaning: 'Thực tế', vocab: '実際: thực tế, 実験: thực nghiệm' },
+               { char: '際', kun: 'きわ', on: 'サイ', meaning: 'Thời điểm, dịp', vocab: '国際: quốc tế, 実際: thực tế' },
+               { char: '由', kun: 'よし', on: 'ユ・ユウ', meaning: 'Lý do', vocab: '理由: lý do, 自由: tự do' },
+{ char: '費', kun: 'ついーやす', on: 'ヒ', meaning: 'Chi phí', vocab: '費用: chi phí, 消費: tiêu dùng' },
+               { char: '加', kun: 'くわーえる・くわーわる', on: 'カ', meaning: 'Gia nhập, thêm vào', vocab: '参加: tham gia, 加速: tăng tốc' },
+               { char: '増', kun: 'ふーえる・ふーやす', on: 'ゾウ', meaning: 'Tăng', vocab: '増加: gia tăng, 増える: tăng lên' },
+               { char: '減', kun: 'へーる・へーらす', on: 'ゲン', meaning: 'Giảm', vocab: '減少: giảm, 減らす: làm giảm' },
+               { char: '統', kun: 'すーべる', on: 'トウ', meaning: 'Thống nhất', vocab: '統計: thống kê, 統一: thống nhất' },
+               { char: '比', kun: 'くらーべる', on: 'ヒ', meaning: 'So sánh', vocab: '比較: so sánh, 比率: tỉ lệ' },
+               { char: '際', kun: 'きわ', on: 'サイ', meaning: 'Dịp, hoàn cảnh', vocab: '国際: quốc tế, 実際: thực tế' },
+               { char: '管', kun: 'くだ', on: 'カン', meaning: 'Quản lý', vocab: '管理: quản lý, 保管: bảo quản' },
+               { char: '係', kun: 'かかり・かかーる', on: 'ケイ', meaning: 'Liên quan, người phụ trách', vocab: '関係: quan hệ, 係員: người phụ trách' },
+               { char: '営', kun: 'いとなーむ', on: 'エイ', meaning: 'Kinh doanh', vocab: '営業: kinh doanh, 経営: quản lý' },
+               { char: '能', kun: '', on: 'ノウ', meaning: 'Khả năng', vocab: '可能: có thể, 機能: chức năng' },
+               { char: '性', kun: '', on: 'セイ', meaning: 'Tính chất', vocab: '性格: tính cách, 可能性: khả năng' },
+               { char: '断', kun: 'ことわーる', on: 'ダン', meaning: 'Từ chối, quyết đoán', vocab: '判断: phán đoán, 断る: từ chối' },
+               { char: '認', kun: 'みとーめる', on: 'ニン', meaning: 'Công nhận, thừa nhận', vocab: '認める: thừa nhận, 認識: nhận thức' },
+               { char: '提', kun: 'さーげる', on: 'テイ', meaning: 'Đề xuất', vocab: '提供: cung cấp, 提案: đề xuất' },
+               { char: '達', kun: 'たっーする', on: 'タツ', meaning: 'Đạt được', vocab: '達成: đạt được, 発達: phát triển' },
+               { char: '測', kun: 'はかーる', on: 'ソク', meaning: 'Đo lường', vocab: '測定: đo đạc, 予測: dự đoán' },
+               { char: '済', kun: 'すーむ・すーます', on: 'サイ', meaning: 'Kết thúc, hoàn tất', vocab: '経済: kinh tế, 済む: kết thúc' },
+               { char: '職', kun: '', on: 'ショク', meaning: 'Nghề nghiệp', vocab: '職業: nghề nghiệp, 職場: nơi làm việc' },
+               { char: '構', kun: 'かまーえる・かまーう', on: 'コウ', meaning: 'Cấu trúc', vocab: '構造: cấu trúc, 構成: cấu thành' },
+{ char: '築', kun: 'きずーく', on: 'チク', meaning: 'Xây dựng', vocab: '建築: kiến trúc, 築く: xây dựng' },
+               { char: '件', kun: '', on: 'ケン', meaning: 'Vụ việc', vocab: '事件: sự việc, 条件: điều kiện' },
+               { char: '与', kun: 'あたーえる', on: 'ヨ', meaning: 'Ban cho, gây ra', vocab: '与える: đưa, 影響を与える: gây ảnh hưởng' },
+               { char: '備', kun: 'そなーえる', on: 'ビ', meaning: 'Chuẩn bị', vocab: '準備: chuẩn bị, 設備: thiết bị' },
+               { char: '際', kun: 'きわ', on: 'サイ', meaning: 'Lúc, dịp', vocab: '際: khi, 国際: quốc tế' },
+               { char: '違', kun: 'ちがーう', on: 'イ', meaning: 'Sai khác', vocab: '違い: khác nhau, 間違い: lỗi sai' },
+               { char: '導', kun: 'みちびーく', on: 'ドウ', meaning: 'Hướng dẫn', vocab: '指導: chỉ đạo, 導入: đưa vào' },
+               { char: '状', kun: '', on: 'ジョウ', meaning: 'Tình trạng', vocab: '状況: tình hình, 状態: trạng thái' },
+               { char: '況', kun: '', on: 'キョウ', meaning: 'Tình huống', vocab: '状況: tình huống, 不況: suy thoái' },
+               { char: '構', kun: 'かまーえる', on: 'コウ', meaning: 'Cấu trúc, thiết lập', vocab: '構造: cấu trúc, 結構: khá là' },
+               { char: '証', kun: '', on: 'ショウ', meaning: 'Chứng minh', vocab: '証明: chứng minh, 保証: bảo đảm' },
+               { char: '認', kun: 'みとーめる', on: 'ニン', meaning: 'Thừa nhận', vocab: '確認: xác nhận, 認識: nhận thức' },
+               { char: '限', kun: 'かぎーる', on: 'ゲン', meaning: 'Giới hạn', vocab: '制限: hạn chế, 限界: giới hạn' },
+               { char: '税', kun: '', on: 'ゼイ', meaning: 'Thuế', vocab: '税金: thuế, 所得税: thuế thu nhập' },
+               { char: '価', kun: 'あたい', on: 'カ', meaning: 'Giá trị', vocab: '価値: giá trị, 評価: đánh giá' },
+               { char: '格', kun: '', on: 'カク', meaning: 'Hạng, tiêu chuẩn', vocab: '資格: tư cách, 合格: đỗ đạt' },
+               { char: '証', kun: '', on: 'ショウ', meaning: 'Bằng chứng', vocab: '証拠: bằng chứng, 証明書: giấy chứng nhận' },
+               { char: '策', kun: '', on: 'サク', meaning: 'Sách lược', vocab: '政策: chính sách, 対策: biện pháp' }],
+      grammar: [{ form: '～ことになる', meaning: 'Được quyết định là, trở nên là', example: '来年日本へ転勤することになりました。' },
+                { form: '～ことにする', meaning: 'Tôi quyết định là...', example: '毎日運動することにしています。' },
+                { form: '～ようにする', meaning: 'Cố gắng để...', example: '健康のために野菜を食べるようにしています。' },
+{ form: '～ようになる', meaning: 'Trở nên có thể...', example: '日本語が話せるようになりました。' },
+                { form: '～わけではない', meaning: 'Không hẳn là...', example: '高い料理が必ずしもおいしいわけではない。' },
+                { form: '～ということだ', meaning: 'Nghe nói là / Có nghĩa là...', example: '天気予報によると、明日は雨だということです。' },
+                { form: '～にとって', meaning: 'Đối với (quan điểm, lập trường)', example: 'この写真は私にとって大切な思い出です。' },
+                { form: '～たばかり', meaning: 'Vừa mới làm gì đó', example: '今起きたばかりなので、まだ眠いです。' },
+                { form: '～てばかりいる', meaning: 'Toàn làm ~ (phê phán)', example: 'テレビを見てばかりいると、目が悪くなるよ。' },
+                { form: '～ようだ', meaning: 'Hình như, giống như (suy đoán)', example: '雨が降りそうなようです。' },
+                { form: '～らしい', meaning: 'Có vẻ như là (mang tính khách quan)', example: '彼は本当に医者らしいですね。' },
+                { form: '～つもり', meaning: 'Dự định, tưởng là...', example: '来週旅行に行くつもりです。' },
+                { form: '～に違いない', meaning: 'Chắc chắn là (phán đoán mạnh)', example: 'あの人は犯人に違いない。' },
+                { form: '～とは限らない', meaning: 'Không hẳn là, không nhất thiết là', example: 'お金があれば幸せとは限らない。' },
+                { form: '～ように言う', meaning: 'Bảo rằng hãy ~', example: '先生は静かにするように言った。' },
+                { form: '～ことは～が', meaning: 'Có ~ thì có, nhưng mà...', example: '彼のことは好きなことは好きだけど、結婚は考えられない。' },
+                { form: '～に加えて', meaning: 'Thêm vào đó, không chỉ... mà còn...', example: '雨に加えて風も強くなってきた。' },
+                { form: '～に違いない', meaning: 'Chắc chắn là (xác định phỏng đoán)', example: '彼は疲れているに違いない。' },
+                { form: '～たとたん（に）', meaning: 'Ngay sau khi...', example: 'ドアを開けたとたん、猫が飛び出してきた。' },
+                { form: '～たところ', meaning: 'Sau khi thử làm thì...', example: '問い合わせたところ、もう売り切れでした。' },
+                { form: '～どころか', meaning: 'Không những không... mà còn...', example: '彼は手伝うどころか、邪魔ばかりしている。' },
+                { form: '～にしては', meaning: 'Dù là..., vậy mà...', example: '初心者にしては、うまいですね。' },
+                { form: '～おかげで', meaning: 'Nhờ vào... (mang nghĩa tích cực)', example: '先生のおかげで合格できました。' },
+                { form: '～せいで', meaning: 'Tại vì... (mang nghĩa tiêu cực)', example: '雨のせいで、試合が中止になった。' },
+                { form: '～うちに', meaning: 'Trong khi còn...', example: '若いうちに海外旅行したほうがいい。' }]
+    };
+
+  function showSection(type) {
+          document.getElementById("flashcard-container").style.display = "none";
+document.getElementById("study-display").style.display = "block";
+  const area = document.getElementById('study-display');
+  if (type === 'vocab') {
+    area.innerHTML = `
+<h3>📝 Từ vựng</h3>
+      <table border="1" cellspacing="0" cellpadding="8" style="width: 100%; border-collapse: collapse; text-align: center;">
+        <thead style="background-color: #f3f4f6;">
+          <tr>
+            <th>STT</th>
+            <th>Từ vựng</th>
+            <th>Nghĩa</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${content.vocab.map((item, index) => `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${item.word}</td>
+              <td>${item.meaning}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+      } else if (type === 'kanji') {
+    area.innerHTML = `
+      <h3>🔤 Kanji</h3>
+      <table border="1" cellspacing="0" cellpadding="8" style="width: 100%; border-collapse: collapse; text-align: center;">
+        <thead style="background-color: #f3f4f6;">
+          <tr>
+            <th>STT</th>
+            <th>Kanji</th>
+            <th>Âm Kun</th>
+            <th>Âm Ôn</th>
+            <th>Nghĩa</th>
+            <th>Từ vựng liên quan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${content.kanji.map((item, index) => `
+            <tr>
+              <td>${index + 1}</td>
+              <td>${item.char}</td>
+              <td>${item.kun}</td>
+              <td>${item.on}</td>
+              <td>${item.meaning}</td>
+              <td>${item.vocab}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    
+  } 
+  else if (type === 'grammar') {
+  area.innerHTML = `
+    <h3>📘 Ngữ pháp</h3>
+    <table border="1" cellspacing="0" cellpadding="8" style="width: 100%; border-collapse: collapse; text-align: center;">
+      <thead style="background-color: #f3f4f6;">
+        <tr>
+          <th>STT</th>
+          <th>Ngữ pháp</th>
+          <th>Nghĩa</th>
+          <th>Ví dụ</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${content.grammar.map((item, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${item.form}</td>
+            <td>${item.meaning}</td>
+            <td>${item.example}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+else if (type === 'exercise') {
+  score = 0;
+  currentQuestion = 0;
+  renderQuestion(area);
+}
+
+
+
+  else {
+    area.innerHTML = `<h3>${type.toUpperCase()}</h3><ul>${content[type].map(i => `<li>${i}</li>`).join('')}</ul>`;
+  }
+}
+
+let currentQuestion = 0;
+let score = 0;
+
+const quizList = [
+  {
+    "question": "この仕事___終わるのに、3日かかった。",
+    "options": ["を", "に", "が"],
+    "correct": "を"
+  },
+  {
+    "question": "彼___話はいつも面白い。",
+    "options": ["が", "の", "に"],
+    "correct": "の"
+  },
+  {
+    "question": "この本は子供___分かりやすいように書かれている。",
+    "options": ["に", "が", "で"],
+    "correct": "に"
+  },
+  {
+    "question": "雨___降るかもしれないから、傘を持って行ったほうがいい。",
+    "options": ["が", "を", "に"],
+    "correct": "が"
+  },
+  {
+    "question": "この問題は私___難しい。",
+    "options": ["に", "が", "を"],
+    "correct": "に"
+  },
+  {
+    "question": "彼女は毎日ピアノ___練習している。",
+    "options": ["を", "に", "で"],
+    "correct": "を"
+  },
+  {
+    "question": "この町は観光客___人気がある。",
+    "options": ["に", "が", "で"],
+    "correct": "に"
+  },
+  {
+    "question": "彼は失敗___学んだ。",
+    "options": ["を", "から", "に"],
+    "correct": "から"
+  },
+  {
+    "question": "この料理は辛さ___控えめだ。",
+    "options": ["が", "に", "で"],
+    "correct": "に"
+  },
+  {
+    "question": "彼の説明___、問題が解決した。",
+    "options": ["で", "によって", "に"],
+    "correct": "によって"
+  },
+  {
+    "question": "この映画は感動___与える。",
+    "options": ["を", "に", "が"],
+    "correct": "を"
+  },
+  {
+    "question": "彼女は日本語___流暢に話す。",
+    "options": ["を", "で", "に"],
+    "correct": "を"
+  },
+  {
+    "question": "この計画は成功___自信がある。",
+    "options": ["に", "を", "が"],
+    "correct": "に"
+  },
+  {
+    "question": "彼は約束___守る人だ。",
+    "options": ["を", "に", "が"],
+    "correct": "を"
+  },
+  {
+    "question": "この部屋は静か___、勉強に最適だ。",
+    "options": ["で", "に", "が"],
+    "correct": "で"
+  },
+  {
+    "question": "彼女の笑顔___、皆が元気になった。",
+    "options": ["で", "に", "から"],
+    "correct": "で"
+  },
+  {
+    "question": "この本は内容___面白い。",
+    "options": ["が", "に", "で"],
+    "correct": "が"
+  },
+  {
+    "question": "彼は自分の夢___追い続けている。",
+    "options": ["を", "に", "が"],
+    "correct": "を"
+  },
+  {
+    "question": "この製品は品質___優れている。",
+    "options": ["に", "が", "で"],
+    "correct": "に"
+  },
+  {
+    "question": "彼の意見___、私は賛成だ。",
+    "options": ["に", "を", "が"],
+    "correct": "に"
+  }
+];
+
+function renderQuestion(area) {
+  const q = quizList[currentQuestion];
+  const optionHtml = q.options.map(opt => `
+    <div class="quiz-option" onclick="checkExerciseAnswer(this, '${q.correct}')">${opt}</div>
+  `).join('');
+  area.innerHTML = `
+    <div class="quiz-question">
+      <h3>📝 Bài tập (Câu ${currentQuestion + 1} / ${quizList.length})</h3>
+      <p><strong>Câu hỏi:</strong> ${q.question}</p>
+      ${optionHtml}
+    </div>
+  `;
+}
+
+function checkExerciseAnswer(el, correct) {
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach(opt => {
+    opt.style.pointerEvents = 'none';
+    if (opt.textContent === correct) {
+      opt.classList.add('correct');
+    } else if (opt === el) {
+      opt.classList.add('wrong');
+    }
+  });
+  if (el.textContent === correct) score++;
+  setTimeout(nextQuestion, 1000);
+}
+
+function nextQuestion() {
+  const area = document.getElementById('study-display');
+  currentQuestion++;
+  if (currentQuestion < quizList.length) {
+    renderQuestion(area);
+  } else {
+    area.innerHTML = `
+      <div class="quiz-result">
+        <h3>✅ Kết quả</h3>
+        <p>Bạn đã trả lời đúng <strong>${score}</strong> / ${quizList.length} câu.</p>
+        <button onclick="showSection('exercise')">🔁 Làm lại</button>
+
+
+      </div>
+    `;
+  }
+}
+function showFlashcardSection() {
+  document.getElementById("study-display").style.display = "none";
+  document.getElementById("flashcard-container").style.display = "block";
+  currentCard = 0;
+  showingMeaning = false;
+  updateFlashcardFromVocab();
+}
+
+let currentCard = 0;
+let showingMeaning = false;
+
+function updateFlashcardFromVocab() {
+  const card = content.vocab[currentCard];
+  document.getElementById("flashcard-front").textContent = card.word;
+  document.getElementById("flashcard-back").textContent = card.meaning;
+  document.querySelector(".flashcard-wrapper").classList.remove("flipped");
+}
+
+function toggleFlashcard() {
+  document.querySelector(".flashcard-wrapper").classList.toggle("flipped");
+}
+
+function nextFlashcard() {
+  currentCard = (currentCard + 1) % content.vocab.length;
+  updateFlashcardFromVocab();
+}
+
+function prevFlashcard() {
+  currentCard = (currentCard - 1 + content.vocab.length) % content.vocab.length;
+  updateFlashcardFromVocab();
+}
+
+function markRemembered() {
+  alert("✅ Bạn đã đánh dấu từ này là 'đã nhớ'!");
+}
+
+function showFlashcardSection() {
+  document.getElementById("study-display").style.display = "none";
+  document.getElementById("flashcard-container").style.display = "block";
+  currentCard = 0;
+  updateFlashcardFromVocab();
+}
+
+  </script>
+</body>
+</html>

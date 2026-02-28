@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>N4 - Học tiếng Nhật</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <style>
+  .study-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  .study-buttons button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+  .study-buttons button::after {
+    content: '✨';
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .study-buttons button:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+  }
+  .study-buttons button:hover::after {
+    opacity: 1;
+    animation: sparkle 1s infinite;
+  }
+  @keyframes sparkle {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(10deg) scale(1.2); }
+    100% { transform: rotate(0deg); }
+  }
+  .btn-vocab    { background-color: #1d4ed8; }
+.btn-kanji    { background-color: #c2410c; }
+.btn-grammar  { background-color: #047857; }
+.btn-exercise { background-color: #7e22ce; }
+.btn-flashcard {
+  background-color: #0ea5e9; 
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-flashcard:hover {
+  background-color: #0369a1;
+}
+.btn-next {
+  background-color: #38bdf8;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  margin-top: 16px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.btn-next:hover {
+  background-color: #0284c7;
+}
+
+.btn-prev, .btn-toggle, .btn-remember {
+  background-color: #38bdf8;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  margin: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.btn-prev:hover, .btn-toggle:hover, .btn-remember:hover {
+  background-color: #0284c7;
+}
+.flashcard-wrapper {
+  perspective: 1000px;
+  width: 300px;
+  height: 180px;
+  margin: auto;
+}
+
+.flashcard-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.flashcard-wrapper.flipped .flashcard-inner {
+  transform: rotateY(180deg);
+}
+
+.flashcard-front,
+.flashcard-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  background-color: #fcd34d;
+  border: 2px solid #333;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+
+</style>
+
+  <div class="card" style="max-width: 700px; margin: auto;">
+    <h2 style="text-align: center; cursor: pointer;" onclick="location.reload()" >📘 Cấp độ N4</h2>
+   <div class="study-buttons">
+  <button class="btn-vocab" onclick="showSection('vocab')">📝 Từ vựng</button>
+  <button class="btn-kanji" onclick="showSection('kanji')">🔤 Kanji</button>
+  <button class="btn-grammar" onclick="showSection('grammar')">📘 Ngữ pháp</button>
+  <button class="btn-exercise" onclick="showSection('exercise')">📝 Bài tập</button>
+  <button class="btn-flashcard" onclick="showFlashcardSection()">🃏 Flashcard</button>
+
+</div>
+<div id="flashcard-container" style="display: none; text-align: center; margin-top: 40px;">
+  <div class="flashcard-wrapper">
+    <div class="flashcard-inner" id="flashcard-inner">
+      <div class="flashcard-front" id="flashcard-front">がくせい</div>
+      <div class="flashcard-back" id="flashcard-back">Sinh viên</div>
+    </div>
+  </div>
+  <div style="margin-top: 20px;">
+    <button class="btn-prev" onclick="prevFlashcard()">⬅ Quay lại</button>
+    <button class="btn-next" onclick="nextFlashcard()">▶ Tiếp theo</button>
+    <button class="btn-toggle" onclick="toggleFlashcard()">👁️ Lật thẻ</button>
+    <button class="btn-remember" onclick="markRemembered()">✅ Đã nhớ</button>
+  </div>
+</div>
+
+
+<div id="flashcard-container" style="display: none; text-align: center; margin-top: 40px;">
+  <div id="flashcard" style="
+    width: 300px;
+    height: 180px;
+    margin: auto;
+    padding: 30px;
+    font-size: 2rem;
+    font-weight: bold;
+    border: 2px solid #333;
+    border-radius: 12px;
+    background-color: #fcd34d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+  ">
+    がくせい
+  </div>
+  <div style="margin-top: 20px;">
+    <button class="btn-next" onclick="nextFlashcard()">Tiếp theo ▶</button>
+
+  </div>
+</div>
+
+    <div id="study-display" style="margin-top: 20px;"></div>
+  </div>
+  <script>
+    const content = {
+      vocab: [
+        {word: 'あう', meaning: 'Gặp'},
+        {word: 'あかい', meaning: 'Màu đỏ'},
+        {word: 'あかるい', meaning: 'Sáng'},
+        {word: 'あき', meaning: 'Mùa thu'},
+        {word: 'あける', meaning: 'Mở'},
+        {word: 'あげる', meaning: 'Cho, tặng'},
+        {word: 'あさ', meaning: 'Buổi sáng'},
+        {word: 'あした', meaning: 'Ngày mai'},
+        {word: 'あそぶ', meaning: 'Chơi'},
+        {word: 'あたらしい', meaning: 'Mới'},
+        {word: 'あつい', meaning: 'Nóng'},
+        {word: 'あぶない', meaning: 'Nguy hiểm'},
+        {word: 'いく', meaning: 'Đi'},
+        {word: 'いそがしい', meaning: 'Bận rộn'},
+        {word: 'いち', meaning: 'Số một'},
+        {word: 'いちにち', meaning: 'Một ngày'},
+        {word: 'いぬ', meaning: 'Con chó'},
+        {word: 'いま', meaning: 'Bây giờ'},
+        {word: 'うえ', meaning: 'Trên'},
+        {word: 'うしろ', meaning: 'Phía sau'},
+        {word: 'うたう', meaning: 'Hát'},
+        {word: 'うまれる', meaning: 'Sinh ra'},
+        {word: 'うみ', meaning: 'Biển'},
+        {word: 'うる', meaning: 'Bán'},
+        {word: 'えいが', meaning: 'Phim'},
+        {word: 'えき', meaning: 'Nhà ga'},
+        {word: 'おおきい', meaning: 'To, lớn'},
+        {word: 'おかね', meaning: 'Tiền'},
+        {word: 'おきる', meaning: 'Thức dậy'},
+        {word: 'おく', meaning: 'Đặt'},
+        {word: 'おす', meaning: 'Đẩy'},
+        {word: 'おちゃ', meaning: 'Trà'},
+        {word: 'おと', meaning: 'Âm thanh'},
+        {word: 'おなじ', meaning: 'Giống nhau'},
+        {word: 'おぼえる', meaning: 'Ghi nhớ'},
+        {word: 'おりる', meaning: 'Xuống'},
+        {word: 'おわる', meaning: 'Kết thúc'},
+        {word: 'かう', meaning: 'Mua'},
+        {word: 'かえす', meaning: 'Trả lại'},
+        {word: 'かかる', meaning: 'Mất (thời gian, tiền)'},
+        {word: 'かく', meaning: 'Viết'},
+        {word: 'かさ', meaning: 'Cái ô'},
+        {word: 'かぞく', meaning: 'Gia đình'},
+        {word: 'かた', meaning: 'Người, cách'},
+        {word: 'かぶる', meaning: 'Đội (mũ)'},
+        {word: 'かよう', meaning: 'Đi lại'},
+        {word: 'かわ', meaning: 'Sông'},
+        {word: 'き', meaning: 'Cây'},
+        {word: 'きいろい', meaning: 'Màu vàng'},
+        {word: 'きく', meaning: 'Nghe'},
+        {word: 'きたない', meaning: 'Bẩn'},
+        {word: 'きる', meaning: 'Mặc'},
+        {word: 'くすり', meaning: 'Thuốc'},
+        {word: 'くる', meaning: 'Đến'},
+        {word: 'くろい', meaning: 'Màu đen'},
+        {word: 'けす', meaning: 'Tắt'},
+        {word: 'こえ', meaning: 'Giọng nói'},
+        {word: 'こたえる', meaning: 'Trả lời'},
+        {word: 'ことし', meaning: 'Năm nay'},
+        {word: 'こまる', meaning: 'Gặp rắc rối'},
+        {word: 'これ', meaning: 'Cái này'},
+        {word: 'さく', meaning: 'Nở (hoa)'},
+        {word: 'さむい', meaning: 'Lạnh'},
+        {word: 'しお', meaning: 'Muối'},
+        {word: 'しずか', meaning: 'Yên tĩnh'},
+        {word: 'しる', meaning: 'Biết'},
+        {word: 'しろい', meaning: 'Màu trắng'},
+        {word: 'すき', meaning: 'Thích'},
+        {word: 'すむ', meaning: 'Sống'},
+        {word: 'せい', meaning: 'Chiều cao'},
+        {word: 'せかい', meaning: 'Thế giới'},
+        {word: 'そこ', meaning: 'Chỗ đó'},
+        {word: 'そと', meaning: 'Bên ngoài'},
+        {word: 'たかい', meaning: 'Cao, đắt'},
+        {word: 'たつ', meaning: 'Đứng'},
+        {word: 'たな', meaning: 'Kệ'},
+        {word: 'たべる', meaning: 'Ăn'},
+        {word: 'ちいさい', meaning: 'Nhỏ'},
+        {word: 'つかう', meaning: 'Sử dụng'},
+        {word: 'つくる', meaning: 'Làm, chế tạo'},
+        {word: 'つよい', meaning: 'Mạnh'},
+        {word: 'て', meaning: 'Tay'},
+        {word: 'てんき', meaning: 'Thời tiết'},
+        {word: 'とおい', meaning: 'Xa'},
+        {word: 'とまる', meaning: 'Dừng lại'},
+        {word: 'ともだち', meaning: 'Bạn bè'},
+        {word: 'なおす', meaning: 'Sửa chữa'},
+        {word: 'なか', meaning: 'Bên trong'},
+        {word: 'なつ', meaning: 'Mùa hè'},
+        {word: 'ならう', meaning: 'Học'},
+        {word: 'にく', meaning: 'Thịt'},
+        {word: 'ねる', meaning: 'Ngủ'},
+        {word: 'のみもの', meaning: 'Đồ uống'},
+        {word: 'はいる', meaning: 'Vào'},
+        {word: 'はしる', meaning: 'Chạy'},
+        {word: 'はなす', meaning: 'Nói'},
+        {word: 'はやい', meaning: 'Nhanh, sớm'},
+        {word: 'ひく', meaning: 'Kéo'},
+        {word: 'ふるい', meaning: 'Cũ'},
+        {word: 'みず', meaning: 'Nước'},
+      ],
+      kanji: [
+        { char: '妹', kun: 'いもうと', on: 'マイ', meaning: 'Em gái', vocab: '妹さん: em gái (người khác)' },
+        { char: '姉', kun: 'あね', on: 'シ', meaning: 'Chị gái', vocab: 'お姉さん: chị gái (người khác)' },
+        { char: '兄', kun: 'あに', on: 'ケイ・キョウ', meaning: 'Anh trai', vocab: 'お兄さん: anh trai (người khác)' },
+        { char: '弟', kun: 'おとうと', on: 'テイ・ダイ', meaning: 'Em trai', vocab: '弟さん: em trai (người khác)' },
+        { char: '家', kun: 'いえ・や', on: 'カ・ケ', meaning: 'Nhà', vocab: '家族: gia đình, 家: ngôi nhà' },
+        { char: '族', kun: '', on: 'ゾク', meaning: 'Gia tộc', vocab: '家族: gia đình, 民族: dân tộc' },
+        { char: '主', kun: 'ぬし・おも', on: 'シュ', meaning: 'Chủ', vocab: '主人: chồng, 主に: chủ yếu' },
+        { char: '住', kun: 'す-む', on: 'ジュウ', meaning: 'Sống, cư trú', vocab: '住む: sống, 住所: địa chỉ' },
+        { char: '所', kun: 'ところ', on: 'ショ', meaning: 'Nơi chốn', vocab: '場所: địa điểm, 近所: hàng xóm' },
+        { char: '都', kun: 'みやこ', on: 'ト・ツ', meaning: 'Thủ đô', vocab: '東京都: Tokyo, 都会: đô thị' },
+        { char: '県', kun: '', on: 'ケン', meaning: 'Tỉnh', vocab: '大阪府: tỉnh Osaka, 県: tỉnh' },
+        { char: '市', kun: 'いち', on: 'シ', meaning: 'Thành phố', vocab: '市長: thị trưởng, 市: thành phố' },
+        { char: '区', kun: '', on: 'ク', meaning: 'Quận', vocab: '区役所: ủy ban quận, 中央区: quận trung tâm' },
+        { char: '国', kun: 'くに', on: 'コク', meaning: 'Quốc gia', vocab: '国: quốc gia, 外国: nước ngoài' },
+        { char: '外', kun: 'そと・はず-す', on: 'ガイ・ゲ', meaning: 'Bên ngoài', vocab: '外国: nước ngoài, 外す: tháo ra' },
+        { char: '内', kun: 'うち', on: 'ナイ', meaning: 'Bên trong', vocab: '国内: trong nước, 家内: vợ' },
+        { char: '英', kun: '', on: 'エイ', meaning: 'Nước Anh, tiếng Anh', vocab: '英語: tiếng Anh, 英国: nước Anh' },
+        { char: '語', kun: 'かた-る', on: 'ゴ', meaning: 'Ngôn ngữ', vocab: '日本語: tiếng Nhật, 外国語: ngoại ngữ' },
+        { char: '勉', kun: '', on: 'ベン', meaning: 'Cố gắng', vocab: '勉強: học hành, 勤勉: chăm chỉ' },
+        { char: '強', kun: 'つよ-い', on: 'キョウ・ゴウ', meaning: 'Mạnh mẽ', vocab: '勉強: học, 強い: mạnh' },
+        { char: '教', kun: 'おし-える', on: 'キョウ', meaning: 'Dạy', vocab: '教える: dạy, 教室: lớp học' },
+        { char: '室', kun: 'むろ', on: 'シツ', meaning: 'Phòng', vocab: '教室: lớp học, 会議室: phòng họp' },
+        { char: '方', kun: 'かた・ほう', on: 'ホウ', meaning: 'Phía, vị (người)', vocab: 'あの方: vị kia, 夕方: chiều tối' },
+        { char: '朝', kun: 'あさ', on: 'チョウ', meaning: 'Buổi sáng', vocab: '朝ご飯: cơm sáng, 今朝: sáng nay' },
+        { char: '昼', kun: 'ひる', on: 'チュウ', meaning: 'Buổi trưa', vocab: '昼ご飯: cơm trưa, 昼休み: nghỉ trưa' },
+        { char: '夜', kun: 'よる・よ', on: 'ヤ', meaning: 'Đêm', vocab: '夜ご飯: cơm tối, 今夜: đêm nay' },
+        { char: '夕', kun: 'ゆう', on: 'セキ', meaning: 'Chiều', vocab: '夕方: chiều tối, 夕食: bữa tối' },
+        { char: '飯', kun: 'めし', on: 'ハン', meaning: 'Cơm', vocab: 'ご飯: cơm, 朝ご飯: bữa sáng' },
+        { char: '新', kun: 'あたら-しい', on: 'シン', meaning: 'Mới', vocab: '新聞: báo, 新しい: mới' },
+        { char: '古', kun: 'ふる-い', on: 'コ', meaning: 'Cũ', vocab: '古い: cũ, 古本: sách cũ' },
+        { char: '間', kun: 'あいだ・ま', on: 'カン・ケン', meaning: 'Khoảng cách, giữa', vocab: '時間: thời gian, 間に合う: kịp' },
+        { char: '会', kun: 'あ-う', on: 'カイ・エ', meaning: 'Gặp, hội', vocab: '会う: gặp, 会社: công ty' },
+        { char: '社', kun: 'やしろ', on: 'シャ', meaning: 'Công ty', vocab: '会社: công ty, 社員: nhân viên' },
+        { char: '員', kun: '', on: 'イン', meaning: 'Nhân viên', vocab: '会社員: nhân viên công ty, 駅員: nhân viên nhà ga' },
+        { char: '医', kun: '', on: 'イ', meaning: 'Y học', vocab: '医者: bác sĩ, 医学: y học' },
+        { char: '者', kun: 'もの', on: 'シャ', meaning: 'Người (chỉ nghề)', vocab: '医者: bác sĩ, 学者: học giả' },
+        { char: '病', kun: 'や-む・やまい', on: 'ビョウ', meaning: 'Bệnh', vocab: '病気: bệnh, 病院: bệnh viện' },
+        { char: '院', kun: '', on: 'イン', meaning: 'Viện', vocab: '病院: bệnh viện, 大学院: cao học' },
+        { char: '歩', kun: 'ある-く', on: 'ホ・ブ・フ', meaning: 'Đi bộ', vocab: '歩く: đi bộ, 散歩: đi dạo' },
+        { char: '走', kun: 'はし-る', on: 'ソウ', meaning: 'Chạy', vocab: '走る: chạy, 競走: chạy đua' },
+        { char: '起', kun: 'お-きる・お-こす', on: 'キ', meaning: 'Thức dậy, xảy ra', vocab: '起きる: thức dậy, 起こす: đánh thức' },
+        { char: '寝', kun: 'ね-る・ね-かす', on: 'シン', meaning: 'Ngủ', vocab: '寝る: ngủ, 寝室: phòng ngủ' },
+        { char: '使', kun: 'つか-う', on: 'シ', meaning: 'Sử dụng', vocab: '使う: dùng, 使用中: đang sử dụng' },
+        { char: '作', kun: 'つく-る', on: 'サク・サ', meaning: 'Làm, chế tạo', vocab: '作文: bài văn, 作る: làm' },
+        { char: '待', kun: 'ま-つ', on: 'タイ', meaning: 'Chờ', vocab: '待つ: chờ, 招待: mời' },
+        { char: '持', kun: 'も-つ', on: 'ジ', meaning: 'Cầm, mang', vocab: '持つ: cầm, 気持ち: cảm xúc' },
+        { char: '知', kun: 'し-る', on: 'チ', meaning: 'Biết', vocab: '知る: biết, 知人: người quen' },
+        { char: '考', kun: 'かんが-える', on: 'コウ', meaning: 'Suy nghĩ', vocab: '考える: suy nghĩ, 考え方: cách nghĩ' },
+        { char: '開', kun: 'あ-く・ひら-く', on: 'カイ', meaning: 'Mở', vocab: '開ける: mở, 開会: khai mạc' },
+        { char: '閉', kun: 'し-まる・と-じる', on: 'ヘイ', meaning: 'Đóng', vocab: '閉める: đóng, 閉会: bế mạc' }
+      ],
+      grammar: [
+        { form: '～てから', meaning: 'Sau khi ~', example: 'ご飯を食べてから、勉強します。' },
+        { form: '～ながら', meaning: 'Vừa ~ vừa ~', example: '音楽を聴きながら、歩きます。' },
+        { form: '～たり～たりする', meaning: 'Lúc thì ~ lúc thì ~', example: '休日は映画を見たり、買い物したりします。' },
+        { form: '～やすい', meaning: 'Dễ ~', example: 'この本は読みやすいです。' },
+        { form: '～にくい', meaning: 'Khó ~', example: 'この問題は解きにくいです。' },
+        { form: '～てしまう', meaning: 'Hoàn thành (thường mang sắc thái tiếc nuối)', example: 'ケーキを全部食べてしまいました。' },
+        { form: '～なければならない', meaning: 'Phải ~', example: '宿題をしなければなりません。' },
+        { form: '～なくてもいい', meaning: 'Không cần ~', example: '傘を持たなくてもいいです。' },
+        { form: '～てもいい', meaning: 'Được phép ~', example: 'ここで写真を撮ってもいいですか。' },
+        { form: '～と', meaning: 'Nếu ~ thì ~', example: 'ボタンを押すと、ドアが開きます。' },
+        { form: '～ば', meaning: 'Nếu ~', example: '早く起きれば、電車に間に合います。' },
+        { form: '～なら', meaning: 'Nếu là ~', example: '日本へ行くなら、寿司を食べたいです。' },
+        { form: '～のに', meaning: 'Mặc dù ~', example: '一生懸命勉強したのに、試験に落ちました。' },
+        { form: '～つもり', meaning: 'Dự định ~', example: '来年、日本へ行くつもりです。' },
+        { form: '～予定です', meaning: 'Dự kiến ~', example: '来週、旅行する予定です。' },
+        { form: '～ように', meaning: 'Để ~', example: '毎日運動するようにしています。' },
+        { form: '～ようです', meaning: 'Có vẻ như ~', example: '雨が降るようです。' },
+        { form: '～かもしれない', meaning: 'Có lẽ ~', example: '明日、雪が降るかもしれません。' },
+        { form: '～すぎる', meaning: 'Quá ~', example: 'このスープは熱すぎます。' },
+        { form: '～なくなる', meaning: 'Hết ~', example: '牛乳がなくなりました。' },
+        { form: '～ておく', meaning: 'Làm trước ~ để chuẩn bị', example: '旅行のために荷物をまとめておきます。' },
+        { form: '～ところ', meaning: 'Vừa mới ~ / Đang ~ / Sắp ~', example: '今、家に帰ったところです。' },
+        { form: '～あげる', meaning: 'Cho / Làm cho (ai đó)', example: '友達にプレゼントをあげました。' },
+        { form: '～くれる', meaning: '(Ai đó) cho / làm cho mình', example: '友達がケーキをくれました。' },
+        { form: '～たら', meaning: 'Khi ~ / Nếu ~', example: '時間があれば、映画を見ます。' }
+      ],
+      quizList: [
+        { question: 'この本を___か？', options: ['読みます', '読む', '読みました'], correct: '読みます' },
+        { question: '友達にプレゼントを___。', options: ['あげました', 'くれました', 'もらいました'], correct: 'あげました' },
+        { question: '毎日運動する___しています。', options: ['つもり', 'ように', '予定'], correct: 'ように' },
+        { question: 'このスープは___です。', options: ['熱い', '熱すぎる', '熱く'], correct: '熱すぎる' },
+        { question: '宿題を___なければなりません。', options: ['する', 'して', 'し'], correct: 'し' },
+        { question: 'ここで写真を___いいですか。', options: ['撮って', '撮っても', '撮り'], correct: '撮っても' },
+        { question: '日本へ行く___、寿司を食べたい。', options: ['なら', 'ば', 'と'], correct: 'なら' },
+        { question: 'ご飯を___、勉強します。', options: ['食べてから', '食べながら', '食べたり'], correct: '食べてから' },
+        { question: 'この問題は___です。', options: ['解きやすい', '解きにくい', '解く'], correct: '解きにくい' },
+        { question: 'ケーキを全部___。', options: ['食べてしまった', '食べた', '食べる'], correct: '食べてしまった' },
+        { question: 'この服は___です。', options: ['古い', '新しい', '安い'], correct: '古い' },
+        { question: '彼は___を話します。', options: ['英語', '日本語', '外国語'], correct: '英語' },
+        { question: '朝ご飯を___。', options: ['食べる', '食べます', '食べました'], correct: '食べます' },
+        { question: '医者に___。', options: ['なる', 'なります', 'なりました'], correct: 'なる' },
+        { question: '時間に___。', options: ['間に合う', '間に合います', '間に合いました'], correct: '間に合います' },
+        { question: '会社で___します。', options: ['働く', '働きます', '働きました'], correct: '働きます' },
+        { question: 'この部屋は___です。', options: ['狭い', '広い', '高い'], correct: '狭い' },
+        { question: '友達に手紙を___。', options: ['書く', '書きます', '書きました'], correct: '書きます' },
+        { question: '傘を___なくてもいいです。', options: ['持つ', '持た', '持ち'], correct: '持た' },
+        { question: '旅行する___です。', options: ['予定', 'つもり', 'ように'], correct: '予定' }
+      ]
+    };
+
+    function showSection(type) {
+            document.getElementById("flashcard-container").style.display = "none";
+document.getElementById("study-display").style.display = "block";
+      const area = document.getElementById('study-display');
+      if (type === 'vocab') {
+        area.innerHTML = `
+          <h3>📝 Từ vựng</h3>
+          <table border="1" cellspacing="0" cellpadding="8" style="width: 100%; border-collapse: collapse; text-align: center;">
+            <thead style="background-color: #f3f4f6;">
+              <tr>
+                <th>STT</th>
+                <th>Từ vựng</th>
+                <th>Nghĩa</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${content.vocab.map((item, index) => `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td>${item.word}</td>
+                  <td>${item.meaning}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if (type === 'kanji') {
+        area.innerHTML = `
+          <h3>🔤 Kanji</h3>
+          <table border="1" cellspacing="0" cellpadding="8" style="width: 100%; border-collapse: collapse; text-align: center;">
+            <thead style="background-color: #f3f4f6;">
+              <tr>
+                <th>STT</th>
+                <th>Kanji</th>
+                <th>Âm Kun</th>
+                <th>Âm Ôn</th>
+                <th>Nghĩa</th>
+                <th>Từ vựng liên quan</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${content.kanji.map((item, index) => `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td>${item.char}</td>
+                  <td>${item.kun}</td>
+                  <td>${item.on}</td>
+                  <td>${item.meaning}</td>
+                  <td>${item.vocab}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if (type === 'grammar') {
+        area.innerHTML = `
+          <h3>📘 Ngữ pháp</h3>
+          <table border="1" cellspacing="0" cellpadding="8" style="width: 100%; border-collapse: collapse; text-align: center;">
+            <thead style="background-color: #f3f4f6;">
+              <tr>
+                <th>STT</th>
+                <th>Ngữ pháp</th>
+                <th>Nghĩa</th>
+                <th>Ví dụ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${content.grammar.map((item, index) => `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td>${item.form}</td>
+                  <td>${item.meaning}</td>
+                  <td>${item.example}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } else if (type === 'exercise') {
+        score = 0;
+        currentQuestion = 0;
+        renderQuestion(area);
+      }
+    }
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function renderQuestion(area) {
+      const q = content.quizList[currentQuestion];
+      const optionHtml = q.options.map(opt => `
+        <div class="quiz-option" onclick="checkExerciseAnswer(this, '${q.correct}')">${opt}</div>
+      `).join('');
+      area.innerHTML = `
+        <div class="quiz-question">
+          <h3>📝 Bài tập (Câu ${currentQuestion + 1} / ${content.quizList.length})</h3>
+          <p><strong>Câu hỏi:</strong> ${q.question}</p>
+          ${optionHtml}
+        </div>
+      `;
+    }
+
+    function checkExerciseAnswer(el, correct) {
+      const options = document.querySelectorAll('.quiz-option');
+      options.forEach(opt => {
+        opt.style.pointerEvents = 'none';
+        if (opt.textContent === correct) {
+          opt.classList.add('correct');
+        } else if (opt === el) {
+          opt.classList.add('wrong');
+        }
+      });
+      if (el.textContent === correct) score++;
+      setTimeout(nextQuestion, 1000);
+    }
+
+    function nextQuestion() {
+      const area = document.getElementById('study-display');
+      currentQuestion++;
+      if (currentQuestion < content.quizList.length) {
+        renderQuestion(area);
+      } else {
+        area.innerHTML = `
+          <div class="quiz-result">
+            <h3>✅ Kết quả</h3>
+            <p>Bạn đã trả lời đúng <strong>${score}</strong> / ${content.quizList.length} câu.</p>
+            <button onclick="showSection('exercise')">🔁 Làm lại</button>
+          </div>
+        `;
+      }
+    }
+    function showFlashcardSection() {
+  document.getElementById("study-display").style.display = "none";
+  document.getElementById("flashcard-container").style.display = "block";
+  currentCard = 0;
+  showingMeaning = false;
+  updateFlashcardFromVocab();
+}
+
+let currentCard = 0;
+let showingMeaning = false;
+
+function updateFlashcardFromVocab() {
+  const card = content.vocab[currentCard];
+  document.getElementById("flashcard-front").textContent = card.word;
+  document.getElementById("flashcard-back").textContent = card.meaning;
+  document.querySelector(".flashcard-wrapper").classList.remove("flipped");
+}
+
+function toggleFlashcard() {
+  document.querySelector(".flashcard-wrapper").classList.toggle("flipped");
+}
+
+function nextFlashcard() {
+  currentCard = (currentCard + 1) % content.vocab.length;
+  updateFlashcardFromVocab();
+}
+
+function prevFlashcard() {
+  currentCard = (currentCard - 1 + content.vocab.length) % content.vocab.length;
+  updateFlashcardFromVocab();
+}
+
+function markRemembered() {
+  alert("✅ Bạn đã đánh dấu từ này là 'đã nhớ'!");
+}
+
+function showFlashcardSection() {
+  document.getElementById("study-display").style.display = "none";
+  document.getElementById("flashcard-container").style.display = "block";
+  currentCard = 0;
+  updateFlashcardFromVocab();
+}
+
+  </script>
+</body>
+</html>

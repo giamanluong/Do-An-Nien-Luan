@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nihongo Gakushyu- Học Tiếng Nhật</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+</head>
+<body>
+  
+<div id="auth-container" style="
+  max-width:400px;
+  margin:40px auto;
+  display:none;
+  padding: 30px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+">
+
+  <h2 style="text-align:center;margin-bottom:20px;color:#1e293b;">日本語学習</h2>
+
+  <input id="username" type="text" placeholder="Tài khoản" style="width:100%;padding:12px;margin-bottom:12px;border:1px solid #cbd5e0;border-radius:10px;background:rgba(255,255,255,0.8);">
+  <input id="password" type="password" placeholder="Mật khẩu" style="width:100%;padding:12px;margin-bottom:20px;border:1px solid #cbd5e0;border-radius:10px;background:rgba(255,255,255,0.8);">
+
+  <div style="display: flex; justify-content: space-between; gap: 12px;">
+    <button onclick="login()" class="nav-btn" style="flex:1;">Đăng nhập</button>
+    <button onclick="register()" class="nav-btn" style="flex:1;">Đăng ký</button>
+  </div>
+
+  <div style="text-align: center; margin-top: 15px;">
+    <a href="#" onclick="showResetPassword()" style="font-size:0.95rem;color:#2563eb;text-decoration:underline;">
+      🔑 Quên mật khẩu?
+    </a>
+  </div>
+
+
+  <div id="reset-password-section" style="display:none;margin-top:20px;">
+    <input id="new-password" type="password" placeholder="Nhập mật khẩu mới" style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #cbd5e0;border-radius:10px;background:rgba(255,255,255,0.8);">
+    <button onclick="resetPassword()" class="nav-btn" style="width:100%;">Xác nhận đặt lại mật khẩu</button>
+  </div>
+
+  <div id="auth-message" style="color:red;text-align:center;margin-top:12px;font-weight:500;"></div>
+</div>
+
+<div class="container" style="display:none;">
+   
+   <div id="user-info" style="text-align:right; font-weight:bold; padding:5px 10px;">
+  <span style="font-size: 18px; vertical-align: middle; margin-right: 6px;">🧙</span>
+  Xin chào, <span id="current-user"></span>!
+  <button onclick="logout()" style="
+    margin-left: 10px;
+    padding: 5px 10px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s ease;
+  ">
+    🚪 Đăng xuất
+  </button>
+</div>
+
+    <div class="container">
+     
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <div class="japanese-flag"></div>
+                    <h1 onclick="location.reload()">日本語学習</h1>
+                </div>
+                <div class="nav-menu">
+                    <button class="nav-btn" onclick="showSection('hiragana', this)">Hiragana</button>
+                    <button class="nav-btn" onclick="showSection('katakana', this)">Katakana</button>
+                    <button class="nav-btn" onclick="showSection('reading', this)">Đọc-hiểu</button>
+
+
+                    <button class="nav-btn" onclick="showSection('listening', this)">Nghe-hiểu</button>
+
+                </div>
+            </div>
+        </header>
+
+<div style="display: flex; justify-content: flex-end;">
+  <div class="card" id="level-section" style="width: 550px;" >
+    <h2 style="text-align: center;">Chọn cấp độ học</h2>
+   <a href="n5.html">
+  <button class="level-btn">🔵 N5</button>
+</a>
+<a href="n4.html">
+  <button class="level-btn">🟢 N4</button>
+</a>
+<a href="n3.html">
+  <button class="level-btn">🟡 N3</button>
+</a>
+<a href="n2.html">
+  <button class="level-btn">🟠 N2</button>
+</a>
+<a href="n1.html">
+  <button class="level-btn">🔴 N1</button>
+</a>
+
+    <div id="study-display" style="margin-top: 20px;"></div>
+  </div>
+</div>
+<style>
+  .level-btn {
+    padding: 10px 20px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+  }
+  .level-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+  .fade-in {
+    animation: fadeIn 0.4s ease-in-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+     
+        <div class="main-content" style="margin-top: -185px;">
+     
+            <div class="card" id="alphabet-section" data-default="true">
+                <h2 id="alphabet-title">Chào mừng đến với 日本語学習 <i class="fas fa-heart" style="color: red;"></i>
+</h2>
+                <div class="alphabet-grid" id="alphabet-grid">
+                  
+                </div>
+                <div class="pronunciation" id="pronunciation" style="display: flex; align-items: center; height: 200px;">
+                    <h3>Bạn đang ở trình độ nào ?</h3>
+                    <p>N5-Sơ cấp 1 
+                        <span aria-label="Hoa anh đào">🌸</span>
+                    </p>
+                    <p>N4-Sơ cấp 2 
+                        <span aria-label="Hoa anh đào">🌸</span>
+                    </p>
+                    <p>N3-Trung cấp 1
+                        <span aria-label="Hoa anh đào">🌸</span>
+                    </p>
+                    <p>N2-Trung cao cấp
+                        <span aria-label="Hoa anh đào">🌸</span>
+                    </p>
+                    <p>N1-Cao cấp
+                        <span aria-label="Hoa anh đào">🌸</span>
+                    </p>
+                </div>
+            </div>
+            <div class="card" id="vocab-section" style="display: none;">
+                <h2>Từ vựng cơ bản</h2>
+                <div id="vocab-list">
+                </div>
+            </div>
+<div class="card" id="reading-section" style="display: none;">
+  <h2>📖 Bài tập Đọc hiểu</h2>
+  <div id="reading-list"></div>
+</div>
+<div class="card" id="listening-section" style="display: none;">
+  <h2>🎧 Bài tập Nghe hiểu</h2>
+  <div id="listening-list">
+
+  </div>
+</div>
+
+
+        <div class="quiz-section" id="quiz-section" style="display: none;">
+           
+            
+            <div class="quiz-options" id="quiz-options">
+              
+            </div>
+            <div class="quiz-result" id="quiz-result" style="display: none;"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="nav-btn" onclick="nextQuestion()"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    
+
+<div id="chatbot-toggle">💬</div>
+
+<div id="chatbot-container" style="display:none;">
+  <div id="chatbot-header">Chatbot hỗ trợ </div>
+  <div id="chatbot-messages"></div>
+  <div class="chatbot-input-area">
+  <input type="text" id="chatbot-input" placeholder="Nhập tin nhắn..." />
+  <div class="chatbot-btn-group">
+    <button id="chatbot-send">Gửi</button>
+    <button id="chatbot-clear">Xóa tin nhắn</button> 
+  </div>
+</div>
+
+</div>
+<audio id="ding-sound" src="sparkle.mp3" preload="auto"></audio>
+
+</body>
+
+</html>
